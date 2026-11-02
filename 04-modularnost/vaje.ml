@@ -20,10 +20,16 @@ module type NAT = sig
 
   val eq  : t -> t -> bool
   val zero : t
+  val one : t
+  val ( ++ ) : t -> t -> t
+  val ( ** ) : t -> t -> t
+  val ( -- ) : t -> t -> t
+  val to_int : t -> int
+  val of_int : int -> t
   (* Dodajte manjkajoče! *)
   (* val to_int : t -> int *)
   (* val of_int : int -> t *)
-end
+end 
 
 (*----------------------------------------------------------------------------*
  Napišite implementacijo modula `Nat_int`, ki zgradi modul s signaturo `NAT`,
@@ -36,8 +42,16 @@ end
 module Nat_int : NAT = struct
 
   type t = int
-  let eq x y = failwith "later"
+  let eq x y = x = y
   let zero = 0
+  let one = 1
+  let ( ++ ) x y = x + y
+  let ( ** ) x y = x * y
+  let ( -- ) x y = 
+    if y <= x then (x - y)
+    else 0
+  let to_int x = x
+  let of_int x = x
   (* Dodajte manjkajoče! *)
 
 end
@@ -53,9 +67,40 @@ end
 
 module Nat_peano : NAT = struct
 
-  type t = unit (* To morate spremeniti! *)
-  let eq x y = failwith "later"
-  let zero = () (* To morate spremeniti! *)
+  type t = 
+  | Zero
+  | Succ of t
+  let rec eq x y = 
+    match x, y with
+    | Zero, Zero -> true
+    | Succ x', Succ y' -> eq x' y'
+    | _ -> false
+  let zero = Zero (* To morate spremeniti! *)
+  let one = Succ Zero
+  let rec ( ++ ) x y =
+    match x with
+    | Zero -> y
+    | Succ x' -> Succ (x' ++ y)
+
+  let rec ( -- ) x y =
+    match x, y with 
+    | x, Zero -> x
+    | Zero, Succ _ -> Zero
+    | Succ x', Succ y' -> x' -- y'
+  
+  let rec ( ** ) x y =
+    match x with
+    | Zero -> Zero
+    | Succ x' -> y ++ Succ (x' ** y)
+  
+  let rec to_int = 
+    function
+    | Zero -> 0
+    | Succ x' -> 1 + to_int x'
+  
+  let rec of_int x =
+    if x <= 0 then Zero
+    else Succ  (of_int (x - 1))
   (* Dodajte manjkajoče! *)
 
 end
@@ -82,11 +127,14 @@ module type CALC = sig
 end
 
 module Nat_calculations (N: NAT) : CALC with type t := N.t = struct
-  let factorial _ = (* To morate spremeniti! *)
-    N.zero
-
+  let rec factorial x = (* To morate spremeniti! *)
+    if N.eq x N.zero then N.one
+    else N.(x ** factorial (x -- one))
+  let rec sum_to x = 
+    if N.eq x N.zero then N.zero
+    else N.(x ++ sum_to (x -- one))
   let sum_100 = (* To morate spremeniti! *)
-    N.zero
+    sum_to (N.of_int 100)
 end
 
 (*----------------------------------------------------------------------------*
@@ -98,8 +146,16 @@ end
 [*----------------------------------------------------------------------------*)
 
 module Nat_int_calc = Nat_calculations (Nat_int)
+
 module Nat_peano_calc = Nat_calculations (Nat_peano)
 
+let pr_1 = Nat_int.to_int (Nat_int_calc.sum_100)
+let pr_2 = Nat_peano.to_int (Nat_peano_calc.sum_100)
+let pr_3 = Nat_int.to_int (Nat_int_calc.factorial (Nat_int.of_int 5))
+let pr_4 = Nat_peano.to_int (Nat_peano_calc.factorial (Nat_peano.of_int 0))
+let pr_5 = Nat_peano.to_int (Nat_peano_calc.factorial (Nat_peano.of_int 1))
+let pr_6 = Nat_peano.to_int (Nat_peano_calc.factorial (Nat_peano.of_int 2))
+let pr_7 = Nat_peano.to_int (Nat_peano_calc.factorial (Nat_peano.of_int 3))
 
 (* val sum_100_int : int = 5050 *)
 (* val sum_100_peano : int = 5050 *)
@@ -116,13 +172,13 @@ module Nat_peano_calc = Nat_calculations (Nat_peano)
  Pretvorjanje iz in v `int` pa definirajte poljubno.
 [*----------------------------------------------------------------------------*)
 
-module Nat_pair (A: NAT) (B: NAT) : NAT = struct
+(* module Nat_pair (A: NAT) (B: NAT) : NAT = struct
   type t = A.t * B.t
 
   let eq x y = failwith "later"
   let zero = (A.zero, B.zero)
   (* Dodajte manjkajoče! *)
-end
+end 
 
 module Nat_pair_int_peano = Nat_pair (Nat_int) (Nat_peano)
 (* Poskusite narediti nekaj testnih računov. *)
@@ -216,3 +272,5 @@ module Polar : COMPLEX = struct
   (* Dodajte manjkajoče! *)
 
 end
+
+*)
