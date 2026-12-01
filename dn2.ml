@@ -58,15 +58,26 @@ let iz_znakov znaki = String.concat "" (List.map (String.make 1) znaki)
 
 let v_niz_bitov sez = 
   let rec aux gen sez =
-    match sez with:
-    | [] -> []
+    match sez with
+    | [] -> gen
     | x :: xs ->
-      if x = O then aux (gen @ 0) xs
-      else aux (gen @ 1) xs
+      if x = O then aux (gen @ ['0']) xs
+      else aux (gen @ ['1']) xs
   in
-  iz_nakov (aux [] sez)    
+  iz_znakov (aux [] sez)    
 
-let iz_niza_bitov _ = failwith "TODO"
+let iz_niza_bitov str =
+  let sez = znaki str
+  in
+  let rec aux gen sez =
+    match sez with
+    |[] -> gen
+    |x :: xs -> 
+      if x = '0' then aux (gen @ [O]) xs
+      else aux (gen @ [I]) xs 
+  in
+  aux [] sez
+
 
 (*----------------------------------------------------------------------------*
  Sestavite funkcijo `tabela_kod : drevo -> (char * bit list) list`, ki vrne
@@ -78,8 +89,14 @@ let iz_niza_bitov _ = failwith "TODO"
   ('k', [I; I; I; I])]
 [*----------------------------------------------------------------------------*)
 
-let rec tabela_kod _ = failwith "TODO"
-
+let rec tabela_kod drevo = 
+  let rec aux pot = 
+    function
+    | List c -> [(c, List.rev pot)]
+    | Vozlisce (levo, desno) -> aux (O :: pot) levo @ aux (I :: pot) desno
+  in
+  aux [] drevo
+ 
 (*----------------------------------------------------------------------------*
  Sestavite funkcijo `kodiraj : drevo -> string -> bit list`, ki besedilo
  zakodira tako, da stakne kode vseh njegovih znakov.
@@ -88,7 +105,8 @@ let rec tabela_kod _ = failwith "TODO"
  - : string = "0110100"
 [*----------------------------------------------------------------------------*)
 
-let kodiraj _ _ = failwith "TODO"
+let kodiraj drevo str =
+  
 
 (*----------------------------------------------------------------------------*
  Sestavite funkcijo `dekodiraj : drevo -> bit list -> string`, ki zaporedje
